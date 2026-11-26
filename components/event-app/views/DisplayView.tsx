@@ -68,10 +68,9 @@ export function DisplayView({ config, onBack }: { config: EventConfig; onBack: (
       {current?.kind === 'promo' && (
         <div key={`promo-${index}`} className={styles.promoSlide}>
           <p className={styles.promoTitle} style={{ fontFamily: config.fonts.display, color: 'var(--primary)' }}>
-            ¡Votá la mejor foto!
+            Votá las fotos que más te gusten
           </p>
-          <p className={styles.promoLine}>Escaneá el QR de tu mesa y tocá ❤️ Me gusta</p>
-          <p className={styles.promoPrize}>🏆 La foto más votada se gana un premio</p>
+          <p className={styles.promoLine}>desde ❤️ Me gusta</p>
         </div>
       )}
       {slides.length === 0 && <p className={styles.helperText}>Esperando las primeras fotos…</p>}
@@ -81,7 +80,7 @@ export function DisplayView({ config, onBack }: { config: EventConfig; onBack: (
           style={{ fontFamily: config.fonts.display, color: 'var(--primary)' }}
           dangerouslySetInnerHTML={{ __html: config.texts.footerText }}
         />
-        <p className={styles.voteHint}>¡Votá la mejor foto desde ❤️ Me gusta en tu celular!</p>
+        <p className={styles.voteHint}>Votá las fotos que más te gusten desde ❤️ Me gusta</p>
       </div>
       {paused && <div className={styles.refreshBadge}>Actualizando fotos…</div>}
       {config.logoUrl && (

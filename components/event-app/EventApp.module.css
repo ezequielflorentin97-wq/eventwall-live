@@ -273,19 +273,9 @@
 }
 
 .promoLine {
-  font-size: clamp(1rem, 2.4vw, 1.9rem);
-  opacity: 0.9;
-}
-
-.promoPrize {
-  margin-top: 0.6rem;
-  font-size: clamp(0.95rem, 2.2vw, 1.7rem);
+  font-size: clamp(1.3rem, 3.6vw, 2.8rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 0.7rem 1.6rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--primary);
-  color: var(--primary);
+  opacity: 0.95;
 }
 
 .brandWatermark {
