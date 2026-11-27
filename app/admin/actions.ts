@@ -40,6 +40,23 @@ export async function logout(): Promise<never> {
   redirect('/admin/login')
 }
 
+// Server actions can be POSTed directly, so each one re-checks the session
+// instead of relying only on the /admin/* middleware gate.
+async function requireAdmin(): Promise<void> {
+  const store = await cookies()
+  if (isLocalMode()) {
+    if (store.get(LOCAL_SESSION_COOKIE)?.value !== '1') throw new Error('No autorizado')
+    return
+  }
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: { getAll: () => store.getAll(), setAll: () => {} },
+  })
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('No autorizado')
+}
+
 export type WizardInitialData = {
   eventName: string
   config: EventConfig | null
@@ -50,6 +67,7 @@ export type WizardInitialData = {
 // pre-fill) and re-editing an already-active event (client didn't like the
 // first pass at the design).
 export async function getEventForWizard(eventId: string): Promise<WizardInitialData> {
+  await requireAdmin()
   const row = isLocalMode() ? await getLocalEventById(eventId) : await getSupabaseEventById(eventId)
   if (!row) throw new Error(`No se encontró el evento ${eventId}`)
   return { eventName: row.config?.eventName ?? '', config: row.config }
@@ -68,6 +86,7 @@ export async function configureEvent(
     logoUrl?: string
   }
 ) {
+  await requireAdmin()
   if (!PRESETS[input.preset]) {
     throw new Error(`Preset desconocido: ${input.preset}`)
   }
@@ -146,6 +165,7 @@ async function getSupabaseEventById(eventId: string): Promise<EventRow | null> {
 // auto-expiry or touching Cloudinary's dashboard by hand. Does not change
 // the event's status/slug/expiry — it's a content reset, not a lifecycle one.
 export async function emptyEventPhotos(eventId: string): Promise<DeleteFolderResult> {
+  await requireAdmin()
   const row = isLocalMode() ? await getLocalEventById(eventId) : await getSupabaseEventById(eventId)
   if (!row) throw new Error(`No se encontró el evento ${eventId}`)
   if (!row.config?.cloudinaryFolder) throw new Error('Este evento todavía no tiene carpeta de fotos asignada.')
