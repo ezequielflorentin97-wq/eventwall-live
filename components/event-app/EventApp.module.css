@@ -278,6 +278,17 @@
   opacity: 0.95;
 }
 
+.promoPrize {
+  margin-top: 0.6rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+}
+
 .brandWatermark {
   position: fixed;
   top: 1rem;

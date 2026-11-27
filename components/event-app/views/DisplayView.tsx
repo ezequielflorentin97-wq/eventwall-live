@@ -71,6 +71,7 @@ export function DisplayView({ config, onBack }: { config: EventConfig; onBack: (
             Votá las fotos que más te gusten
           </p>
           <p className={styles.promoLine}>desde ❤️ Me gusta</p>
+          <p className={styles.promoPrize}>🏆 La foto más votada se lleva un premio</p>
         </div>
       )}
       {slides.length === 0 && <p className={styles.helperText}>Esperando las primeras fotos…</p>}
