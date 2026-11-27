@@ -27,6 +27,11 @@ describe('buildSlides', () => {
     expect(slides.filter((s) => s.kind === 'photo').map((s) => (s as { photo: { id: string } }).photo.id)).toEqual(['p1', 'p2', 'p3', 'p4'])
   })
 
+  it('shows a single promo per pass when the interval is Infinity', () => {
+    const only = shape(buildSlides(photos(20), Infinity))
+    expect(only).toBe([...Array.from({ length: 20 }, (_, i) => `p${i + 1}`), 'PROMO'].join(','))
+  })
+
   it('falls back to a sane interval when given a non-positive one', () => {
     expect(shape(buildSlides(photos(2), 0))).toBe('p1,p2,PROMO')
   })

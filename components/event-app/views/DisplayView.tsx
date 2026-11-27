@@ -12,8 +12,9 @@ import styles from '../EventApp.module.css'
 // seconds instead of after a full pass over every photo of the night.
 const RECENT_COUNT = 20
 const REFRESH_MS = 20_000
-// A "vote for the best photo" slide is interleaved after every N photos.
-const PROMO_EVERY = 8
+// The "vote for the best photo" slide shows once per pass (at the end),
+// not between photos — Infinity disables the in-between ones.
+const PROMO_EVERY = Infinity
 
 export function DisplayView({ config, onBack }: { config: EventConfig; onBack: () => void }) {
   const [slides, setSlides] = useState<Slide<PhotoEntry>[]>([])
