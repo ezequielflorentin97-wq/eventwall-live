@@ -34,7 +34,10 @@ export type PhotoEntry = { url: string; publicId: string; createdAt: string }
 export async function fetchPhotoEntries(folder: string): Promise<PhotoEntry[]> {
   const results = await Promise.allSettled(
     CLOUDS.map((c) =>
-      fetch(`https://res.cloudinary.com/${c.name}/image/list/${folder}.json`).then(async (r) => ({
+      // Cloudinary caches this list server-side for ~60s whatever the query
+      // string; no-store at least stops the browser adding its own 60s on top.
+      // Anything that needs the very latest photos uses fetchRecentEntries.
+      fetch(`https://res.cloudinary.com/${c.name}/image/list/${folder}.json`, { cache: 'no-store' }).then(async (r) => ({
         cloud: c.name,
         body: (await r.json()) as { resources?: CloudinaryResource[] },
       }))
@@ -51,6 +54,18 @@ export async function fetchPhotoEntries(folder: string): Promise<PhotoEntry[]> {
     }
   }
   return entries.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+}
+
+// The n most recent photos, straight from the server (instant) and falling
+// back to the public list (up to ~60s stale) if the server call fails.
+export async function fetchRecentEntries(folder: string, n: number): Promise<PhotoEntry[]> {
+  try {
+    const res = await fetch(`/api/recent?folder=${encodeURIComponent(folder)}&n=${n}`, { cache: 'no-store' })
+    if (res.ok) return (await res.json()) as PhotoEntry[]
+  } catch {
+    // fall through to the public list
+  }
+  return (await fetchPhotoEntries(folder)).slice(0, n)
 }
 
 export async function fetchPhotos(folder: string): Promise<string[]> {

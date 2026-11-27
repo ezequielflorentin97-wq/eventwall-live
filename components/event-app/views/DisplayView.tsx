@@ -1,56 +1,58 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { EventConfig } from '../../../lib/config'
-import { fetchPhotoEntries, type PhotoEntry } from '../useCloudinary'
+import { fetchRecentEntries, type PhotoEntry } from '../useCloudinary'
 import { GalleryVoteView } from './GalleryVoteView'
 import { buildSlides, type Slide } from '../../../lib/buildSlides'
+import { hasNewArrivals } from '../../../lib/photoScale'
 import styles from '../EventApp.module.css'
 
+// The TV only rotates the most recent photos (the full set lives in the
+// gallery) and re-checks for new uploads often, so a guest sees theirs within
+// seconds instead of after a full pass over every photo of the night.
+const RECENT_COUNT = 20
+const REFRESH_MS = 20_000
 // A "vote for the best photo" slide is interleaved after every N photos.
-const PROMO_EVERY = 5
+const PROMO_EVERY = 8
 
 export function DisplayView({ config, onBack }: { config: EventConfig; onBack: () => void }) {
   const [slides, setSlides] = useState<Slide<PhotoEntry>[]>([])
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
   const [showRanking, setShowRanking] = useState(false)
+  const signature = useRef('')
+  const seen = useRef<Set<string>>(new Set())
+  const slideCount = useRef(0)
 
   useEffect(() => {
     let cancelled = false
-    let slideTimer: ReturnType<typeof setInterval> | undefined
-    let pauseTimer: ReturnType<typeof setTimeout> | undefined
 
-    async function loadAndLoop() {
-      const entries = await fetchPhotoEntries(config.cloudinaryFolder)
+    async function refresh() {
+      const recent = await fetchRecentEntries(config.cloudinaryFolder, RECENT_COUNT)
       if (cancelled) return
-      const built = buildSlides(entries, PROMO_EVERY)
+      const sig = recent.map((p) => p.publicId).join('|')
+      if (sig === signature.current) return
+      // After the first load, a brand-new photo jumps straight to the front.
+      const jump = signature.current !== '' && hasNewArrivals(seen.current, recent)
+      signature.current = sig
+      recent.forEach((p) => seen.current.add(p.publicId))
+      const built = buildSlides(recent, PROMO_EVERY)
+      slideCount.current = built.length
       setSlides(built)
-      setIndex(0)
-      setPaused(false)
-
-      if (built.length === 0) {
-        pauseTimer = setTimeout(loadAndLoop, config.slideshow.pauseMs)
-        return
-      }
-
-      slideTimer = setInterval(() => {
-        setIndex((i) => {
-          if (i + 1 < built.length) return i + 1
-          clearInterval(slideTimer)
-          setPaused(true)
-          pauseTimer = setTimeout(loadAndLoop, config.slideshow.pauseMs)
-          return i
-        })
-      }, config.slideshow.slideMs)
+      setIndex((i) => (jump ? 0 : Math.min(i, Math.max(built.length - 1, 0))))
     }
 
-    loadAndLoop()
+    refresh()
+    const refreshTimer = setInterval(refresh, REFRESH_MS)
+    const slideTimer = setInterval(() => {
+      if (slideCount.current > 0) setIndex((i) => (i + 1) % slideCount.current)
+    }, config.slideshow.slideMs)
+
     return () => {
       cancelled = true
-      if (slideTimer) clearInterval(slideTimer)
-      if (pauseTimer) clearTimeout(pauseTimer)
+      clearInterval(refreshTimer)
+      clearInterval(slideTimer)
     }
-  }, [config.cloudinaryFolder, config.slideshow.slideMs, config.slideshow.pauseMs])
+  }, [config.cloudinaryFolder, config.slideshow.slideMs])
 
   const current = slides[index]
 
@@ -83,7 +85,6 @@ export function DisplayView({ config, onBack }: { config: EventConfig; onBack: (
         />
         <p className={styles.voteHint}>Votá las fotos que más te gusten desde ❤️ Me gusta</p>
       </div>
-      {paused && <div className={styles.refreshBadge}>Actualizando fotos…</div>}
       {config.logoUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={config.logoUrl} alt="" className={styles.stageLogo} />

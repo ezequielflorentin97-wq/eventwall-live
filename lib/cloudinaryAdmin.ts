@@ -1,4 +1,5 @@
 import 'server-only'
+import { mergeRecent, type RecentPhoto } from './photoScale'
 
 // The 2 legacy free Cloudinary accounts (see lib/cloudinaryClouds.ts). The
 // unsigned upload preset guests use can't delete or report usage — that
@@ -61,6 +62,49 @@ export async function deleteFolderPhotos(folder: string): Promise<DeleteFolderRe
   }
 
   return { totalDeleted, perAccount, skipped }
+}
+
+// Cloudinary's public list (res.cloudinary.com/.../image/list/<tag>.json) lags
+// up to ~60s behind a new upload no matter how it's requested. The Admin API
+// reflects an upload instantly, so the TV slideshow reads its "latest photos"
+// from here (via /api/recent), with a short in-memory cache so several
+// screens don't burn the account's 500 Admin API calls/hour.
+const RECENT_TTL_MS = 8000
+const recentCache = new Map<string, { at: number; photos: RecentPhoto[] }>()
+
+export async function fetchRecentPhotos(folder: string, n: number): Promise<RecentPhoto[]> {
+  const key = `${folder}:${n}`
+  const hit = recentCache.get(key)
+  if (hit && Date.now() - hit.at < RECENT_TTL_MS) return hit.photos
+
+  const clouds = configuredClouds()
+  if (clouds.length === 0) throw new Error('Sin credenciales de Admin API de Cloudinary')
+
+  const results = await Promise.allSettled(
+    clouds.map(async (cloud) => {
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloud.name}/resources/image/tags/${encodeURIComponent(folder)}?max_results=${n}&direction=desc`,
+        { headers: { Authorization: authHeader(cloud.apiKey!, cloud.apiSecret!) }, cache: 'no-store' }
+      )
+      if (res.status === 404) return [] as RecentPhoto[]
+      if (!res.ok) throw new Error(`Cloudinary ${cloud.name} respondió ${res.status}`)
+      const body = (await res.json()) as {
+        resources?: { public_id: string; version: number; format: string; created_at: string }[]
+      }
+      return (body.resources ?? []).map((r) => ({
+        url: `https://res.cloudinary.com/${cloud.name}/image/upload/v${r.version}/${r.public_id}.${r.format}`,
+        publicId: r.public_id,
+        createdAt: r.created_at,
+      }))
+    })
+  )
+
+  const ok = results.filter((r): r is PromiseFulfilledResult<RecentPhoto[]> => r.status === 'fulfilled')
+  if (ok.length === 0) throw new Error('No se pudo consultar ninguna cuenta de Cloudinary')
+
+  const photos = mergeRecent(ok.map((r) => r.value), n)
+  recentCache.set(key, { at: Date.now(), photos })
+  return photos
 }
 
 export type CloudUsage = {
