@@ -13,7 +13,7 @@ describe('qrHeadline', () => {
 
 describe('buildQrPage', () => {
   const cfg = {
-    eventName: 'Fiesta AVN 2026',
+    eventName: 'Fiesta <b>avn</b>',
     colors: { bg: '#566F64', primary: '#E9E873', text: '#E9E873' },
     fonts: { display: 'Sora', body: 'Sora' },
     texts: { homeTitle: 'Fiesta <b>AVN</b>' },
@@ -23,7 +23,7 @@ describe('buildQrPage', () => {
     const html = buildQrPage(cfg, 'data:image/png;base64,AAAA')
     expect(html).toContain('#566F64')
     expect(html).toContain("'Sora'")
-    expect(html).toContain('Fiesta &lt;b&gt;AVN&lt;/b&gt;')
+    expect(html).toContain('Fiesta &lt;b&gt;avn&lt;/b&gt;')
     expect(html).not.toContain('javascript:')
   })
 })

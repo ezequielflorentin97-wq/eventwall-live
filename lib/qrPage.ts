@@ -19,7 +19,7 @@ export function buildQrPage(config: EventConfig, qrDataUrl: string): string {
   const fontLink = families.length
     ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${families.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, '+')}:wght@400;700`).join('&')}&display=swap">`
     : ''
-  const head = qrHeadline(config.texts?.homeTitle || config.eventName)
+  const head = qrHeadline(config.eventName || config.texts?.homeTitle || '')
   const logo = config.logoUrl && /^https:\/\//.test(config.logoUrl) ? `<img class="logo" src="${esc(config.logoUrl)}" alt="">` : ''
   const displayFamily = display ? `'${display}', ` : ''
   const bodyFamily = body ? `'${body}', ` : ''
