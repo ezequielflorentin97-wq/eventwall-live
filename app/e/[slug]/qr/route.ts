@@ -21,7 +21,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
 
   const config = event.config as EventConfig
   const guestUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/e/${slug}?mode=camera`
-  const cache = { 'Cache-Control': 'public, max-age=300' }
+  // Netlify's CDN otherwise caches by path only and would serve the HTML for ?formato=png.
+  const cache = { 'Cache-Control': 'public, max-age=300', 'Netlify-Vary': 'query=formato' }
 
   if (new URL(req.url).searchParams.get('formato') === 'png') {
     const png = await QRCode.toBuffer(guestUrl, { width: 1000, margin: 2, color: { dark: config.qrColor ?? '#000000', light: '#FFFFFF' } })
