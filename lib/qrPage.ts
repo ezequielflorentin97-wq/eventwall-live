@@ -34,15 +34,15 @@ ${fontLink}
   *{box-sizing:border-box;margin:0}
   html,body{min-height:100%}
   body{background:${bg};color:${textColor};font-family:${bodyFamily}system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);padding:clamp(20px,4vh,48px) 20px;text-align:center}
-  .logo{max-width:min(46vw,200px);max-height:90px;object-fit:contain}
-  h1{font-family:${displayFamily}system-ui,sans-serif;font-weight:700;line-height:1.08;color:${accent};font-size:clamp(30px,7vw,56px)}
+  .page{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 20px;text-align:center;overflow:hidden}
+  .logo{max-width:46vw;max-height:9vh;object-fit:contain}
+  h1{font-family:${displayFamily}system-ui,sans-serif;font-weight:700;line-height:1.08;color:${accent};font-size:min(7vw,5.6vh)}
   h1 span{display:block;font-size:.55em;font-weight:400;color:${textColor};margin-bottom:.25em}
-  .qr{background:#fff;padding:clamp(14px,3vw,26px);border-radius:24px;border:6px solid ${accent};box-shadow:0 10px 40px rgba(0,0,0,.25)}
-  .qr img{display:block;width:min(70vw,420px);height:auto}
-  .sub{font-size:clamp(15px,3.6vw,22px);line-height:1.4;letter-spacing:.02em;max-width:520px}
-  .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
-  @media print{.page{min-height:100vh;gap:34px}.qr img{width:12cm}h1{font-size:46pt}.sub{font-size:16pt}.shadow{box-shadow:none}.qr{box-shadow:none}}
+  .qr{background:#fff;padding:min(3vw,2.2vh);border-radius:24px;border:min(1.6vw,1vh) solid ${accent};box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .qr img{display:block;width:min(70vw,40vh,420px);height:auto}
+  .sub{font-size:min(3.8vw,2.6vh);line-height:1.35;letter-spacing:.02em;max-width:520px}
+  .brand{font-size:min(3vw,1.6vh);letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+  @media print{.page{height:100vh;gap:34px}.qr{box-shadow:none}.qr img{width:12cm}h1{font-size:46pt}.sub{font-size:16pt}.brand{font-size:11pt}.logo{max-height:90px}}
 </style></head>
 <body><main class="page">
 ${logo}
