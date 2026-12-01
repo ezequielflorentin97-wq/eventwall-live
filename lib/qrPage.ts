@@ -48,7 +48,7 @@ ${fontLink}
 ${logo}
 <h1><span>${esc(head.lead)}</span>${esc(head.title)}</h1>
 <div class="qr"><img src="${qrDataUrl}" alt="Código QR para subir tu foto"></div>
-<p class="sub">Escaneá el código con la cámara de tu celular, elegí o sacá una foto y subila.</p>
+<p class="sub">Escaneá el código con la cámara de tu celular y subí tu foto de la fiesta!</p>
 <p class="brand">Recuerdos en vivo</p>
 </main></body></html>`
 }
